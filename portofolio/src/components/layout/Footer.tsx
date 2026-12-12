@@ -95,6 +95,23 @@ export const Footer: React.FC = () => {
   const isDraggingRef = useRef<boolean>(false);
   const isInitialDropPhaseRef = useRef<boolean>(true);
   const wasOutOfViewRef = useRef<boolean>(false);
+  const rafIdRef = useRef<number | null>(null);
+  const syncLoopRef = useRef<(() => void) | null>(null);
+  const isFooterInViewRef = useRef<boolean>(false);
+  const isDrawerOpenRef = useRef<boolean>(false);
+
+  const startSyncLoop = useCallback(() => {
+    if (rafIdRef.current === null && syncLoopRef.current) {
+      rafIdRef.current = requestAnimationFrame(syncLoopRef.current);
+    }
+  }, []);
+
+  const stopSyncLoop = useCallback(() => {
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+  }, []);
 
   // Live time ticker in Asia/Jakarta (WIB)
   useEffect(() => {
@@ -303,8 +320,7 @@ export const Footer: React.FC = () => {
       pillBodiesRef.current.set(item.id, { body, w, h });
     });
 
-    // 4. Synchronization loop with requestAnimationFrame
-    let animationFrameId: number;
+    // 4. Synchronization loop with requestAnimationFrame (pauses cleanly when offscreen)
     const syncLoop = () => {
       // Clamping angle during initial drop to ensure pills never end up upside-down
       if (isInitialDropPhaseRef.current) {
@@ -329,22 +345,31 @@ export const Footer: React.FC = () => {
           el.style.visibility = 'visible';
         }
       });
-      animationFrameId = requestAnimationFrame(syncLoop);
+
+      if (isFooterInViewRef.current || isDrawerOpenRef.current) {
+        rafIdRef.current = requestAnimationFrame(syncLoop);
+      } else {
+        rafIdRef.current = null;
+      }
     };
 
+    syncLoopRef.current = syncLoop;
     Matter.Runner.run(runner, engine);
-    animationFrameId = requestAnimationFrame(syncLoop);
+    if (isFooterInViewRef.current || isDrawerOpenRef.current) {
+      startSyncLoop();
+    }
     hasInitializedRef.current = true;
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stopSyncLoop();
+      syncLoopRef.current = null;
       Matter.Runner.stop(runner);
       Matter.Engine.clear(engine);
       hasInitializedRef.current = false;
     };
-  }, [getBarrierX]);
+  }, [getBarrierX, startSyncLoop, stopSyncLoop]);
 
-  // Viewport Intersection Observer: run physics when footer is visible
+  // Viewport Intersection Observer: run physics & rAF sync loop only when footer or drawer is visible
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -352,6 +377,7 @@ export const Footer: React.FC = () => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
+          isFooterInViewRef.current = entry.isIntersecting;
           if (entry.isIntersecting) {
             if (!hasInitializedRef.current) {
               setTimeout(() => {
@@ -361,6 +387,7 @@ export const Footer: React.FC = () => {
               if (runnerRef.current) {
                 runnerRef.current.enabled = true;
               }
+              startSyncLoop();
               // If footer comes into view after being out of view, drop the pills again!
               if (wasOutOfViewRef.current) {
                 setTimeout(() => {
@@ -370,8 +397,11 @@ export const Footer: React.FC = () => {
               }
             }
           } else {
-            if (runnerRef.current) {
-              runnerRef.current.enabled = false;
+            if (!isDrawerOpenRef.current) {
+              if (runnerRef.current) {
+                runnerRef.current.enabled = false;
+              }
+              stopSyncLoop();
             }
             wasOutOfViewRef.current = true;
           }
@@ -382,7 +412,7 @@ export const Footer: React.FC = () => {
 
     observer.observe(container);
     return () => observer.disconnect();
-  }, [initPhysics, triggerDropAnimation]);
+  }, [initPhysics, triggerDropAnimation, startSyncLoop, stopSyncLoop]);
 
   // Window Resize handling: update boundaries dynamically
   useEffect(() => {
@@ -472,6 +502,12 @@ export const Footer: React.FC = () => {
     window.dispatchEvent(new CustomEvent('set-active-section', { detail: 'contact' }));
     window.dispatchEvent(new CustomEvent('contact-drawer-open'));
 
+    isDrawerOpenRef.current = true;
+    if (runnerRef.current) {
+      runnerRef.current.enabled = true;
+    }
+    startSyncLoop();
+
     setIsDrawerMounted(true);
     setIsDrawerClosing(false);
     setIsDrawerOpen(true);
@@ -479,10 +515,11 @@ export const Footer: React.FC = () => {
     setTimeout(() => {
       triggerDropAnimation();
     }, 180);
-  }, [triggerDropAnimation]);
+  }, [triggerDropAnimation, startSyncLoop]);
 
   // Close Drawer with smooth slide-down animation and instantly restore active section
   const closeDrawer = useCallback(() => {
+    isDrawerOpenRef.current = false;
     setIsDrawerOpen(false);
     setIsDrawerClosing(true);
     wasOutOfViewRef.current = true;
@@ -495,9 +532,15 @@ export const Footer: React.FC = () => {
     setTimeout(() => {
       setIsDrawerMounted(false);
       setIsDrawerClosing(false);
+      if (!isFooterInViewRef.current) {
+        if (runnerRef.current) {
+          runnerRef.current.enabled = false;
+        }
+        stopSyncLoop();
+      }
       window.dispatchEvent(new CustomEvent('recheck-active-section'));
     }, 420);
-  }, []);
+  }, [stopSyncLoop]);
 
   // Global listener: Open Contact Drawer instantly when clicking Contact from anywhere
   useEffect(() => {

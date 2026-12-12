@@ -73,7 +73,8 @@ export const HeroBackground: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId: number | null = null;
+    let isVisible = true;
     let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
     let height = (canvas.height = canvas.parentElement?.clientHeight || window.innerHeight);
 
@@ -114,7 +115,7 @@ export const HeroBackground: React.FC = () => {
 
     // Listener Mouse untuk Parallax Santai
     const handleMouseMove = (e: MouseEvent) => {
-      if (!HERO_BG_CONFIG.enableParallax) return;
+      if (!HERO_BG_CONFIG.enableParallax || !isVisible) return;
       const rect = canvas.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
@@ -124,8 +125,12 @@ export const HeroBackground: React.FC = () => {
 
     window.addEventListener('mousemove', handleMouseMove);
 
-    // Render Loop (60 FPS Smooth)
+    // Render Loop (60 FPS Smooth — paused automatically when hero is offscreen)
     const render = () => {
+      if (!isVisible) {
+        animationFrameId = null;
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
 
       // Smooth mouse interpolation
@@ -203,12 +208,31 @@ export const HeroBackground: React.FC = () => {
       animationFrameId = requestAnimationFrame(render);
     };
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible && animationFrameId === null) {
+          animationFrameId = requestAnimationFrame(render);
+        } else if (!isVisible && animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      },
+      { threshold: 0.01 }
+    );
+
+    observer.observe(canvas);
     render();
 
     return () => {
+      observer.disconnect();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+      }
     };
   }, []);
 

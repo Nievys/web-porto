@@ -39,6 +39,7 @@ export const CarouselPlate: React.FC<CarouselPlateProps> = ({ item, onExpand }) 
             alt={current.caption || item.title}
             className="gallery-plate__img"
             loading="lazy"
+            decoding="async"
             style={{ objectPosition: item.objectPosition || 'center center' }}
           />
         </button>

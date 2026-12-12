@@ -256,6 +256,11 @@
   margin-top: clamp(3.5rem, 6.5vw, 5.5rem);
 }
 
+.studio-band:not(.studio-band--first) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 680px;
+}
+
 .studio-band--first {
   margin-top: 0;
 }
@@ -374,7 +379,7 @@
   grid-column: span 6;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: clamp(1.5rem, 2.5vw, 2rem);
 }
 
 .reels-triptych {
@@ -467,24 +472,18 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: clamp(1.5rem, 3vw, 2.5rem);
-  align-items: start;
+  align-items: center;
 }
 
 .motion-screening__vertical {
-  grid-column: span 5;
+  grid-column: span 4;
 }
 
 .motion-screening__landscape {
-  grid-column: span 7;
+  grid-column: span 8;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}
-
-.motion-screening__note-panel {
-  background-color: #1A3E4E;
-  padding: 1.5rem;
-  border-radius: 2px;
 }
 
 .illustration-hero-row {
@@ -498,22 +497,20 @@
   align-items: start;
 }
 
-.campaign-full-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1.25rem, 2.2vw, 2rem);
-  align-items: start;
-}
-
-.campaign-full-grid__lead {
-  grid-column: span 5;
-}
-
-.campaign-full-grid__posters {
-  grid-column: span 7;
+.campaign-carousels-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+  align-items: start;
+  margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.campaign-posters-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(1rem, 1.8vw, 1.5rem);
+  align-items: start;
+  margin-bottom: clamp(2.5rem, 4.5vw, 3.5rem);
 }
 
 /* --------------------------------------------------------------------------
@@ -889,10 +886,12 @@
   .campaign-split__left,
   .campaign-split__right,
   .motion-screening__vertical,
-  .motion-screening__landscape,
-  .campaign-full-grid__lead,
-  .campaign-full-grid__posters {
+  .motion-screening__landscape {
     grid-column: span 12;
+  }
+
+  .campaign-posters-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .color-exhibition__item {
@@ -946,7 +945,8 @@
   }
 
   .campaign-split__pair,
-  .campaign-full-grid__posters,
+  .campaign-carousels-row,
+  .campaign-posters-row,
   .illustration-wall {
     grid-template-columns: 1fr;
   }

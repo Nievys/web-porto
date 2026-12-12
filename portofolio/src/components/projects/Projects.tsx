@@ -73,6 +73,8 @@ const BentoCard: React.FC<{
           src={project.image}
           alt={project.title}
           className="bc-img"
+          loading="lazy"
+          decoding="async"
           style={{ transform: hovered ? 'scale(1.06)' : 'scale(1)' }}
         />
       ) : (

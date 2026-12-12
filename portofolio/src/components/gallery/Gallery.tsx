@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Maximize2, SunMedium } from 'lucide-react';
 import { galleryItems, type GalleryCategory, type GalleryItem } from '../../data/gallery';
 import { GalleryVideoPlayer } from './GalleryVideoPlayer';
@@ -89,6 +89,7 @@ const ImagePlate: React.FC<ImagePlateProps> = ({ item, useFull = false, onExpand
             alt={item.title}
             className="gallery-plate__img"
             loading="lazy"
+            decoding="async"
             style={{ objectPosition: item.objectPosition || 'center center' }}
           />
         </button>
@@ -115,7 +116,29 @@ const ImagePlate: React.FC<ImagePlateProps> = ({ item, useFull = false, onExpand
   );
 };
 
+const motionItems = galleryItems.filter((i) => i.category === 'motion');
+const illustrationItems = galleryItems.filter((i) => i.category === 'illustration');
+const lineartItems = galleryItems.filter((i) => i.category === 'lineart');
+const campaignItems = galleryItems.filter((i) => i.category === 'campaign');
+
+const tabs: TabOption[] = [
+  { id: 'curated', label: 'Curated', count: galleryItems.length },
+  { id: 'motion', label: 'Motion', count: motionItems.length },
+  { id: 'illustration', label: 'Illustration', count: illustrationItems.length },
+  { id: 'lineart', label: 'Lineart & Ink', count: lineartItems.length },
+  { id: 'campaign', label: 'Campaigns & Reels', count: campaignItems.length },
+];
+
+const TAB_ITEMS: Record<GalleryTab, GalleryItem[]> = {
+  curated: galleryItems,
+  motion: motionItems,
+  illustration: illustrationItems,
+  lineart: lineartItems,
+  campaign: campaignItems,
+};
+
 export const Gallery: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeTab, setActiveTab] = useState<GalleryTab>('curated');
   const [lightTable, setLightTable] = useState<boolean>(false);
   const [lightboxState, setLightboxState] = useState<{
@@ -124,26 +147,27 @@ export const Gallery: React.FC = () => {
     slideIndex: number;
   } | null>(null);
 
-  const motionItems = useMemo(() => galleryItems.filter((i) => i.category === 'motion'), []);
-  const illustrationItems = useMemo(
-    () => galleryItems.filter((i) => i.category === 'illustration'),
-    []
-  );
-  const lineartItems = useMemo(() => galleryItems.filter((i) => i.category === 'lineart'), []);
-  const campaignItems = useMemo(() => galleryItems.filter((i) => i.category === 'campaign'), []);
+  const handleSelectTab = (nextTab: GalleryTab, scrollToTop = false) => {
+    const sectionEl = sectionRef.current;
+    const targetY = sectionEl
+      ? sectionEl.getBoundingClientRect().top + window.scrollY - 24
+      : null;
 
-  const tabs: TabOption[] = [
-    { id: 'curated', label: 'Curated', count: galleryItems.length },
-    { id: 'motion', label: 'Motion', count: motionItems.length },
-    { id: 'illustration', label: 'Illustration', count: illustrationItems.length },
-    { id: 'lineart', label: 'Lineart & Ink', count: lineartItems.length },
-    { id: 'campaign', label: 'Campaigns & Reels', count: campaignItems.length },
-  ];
+    setActiveTab(nextTab);
 
-  const activeList = useMemo(() => {
-    if (activeTab === 'curated') return galleryItems;
-    return galleryItems.filter((i) => i.category === activeTab);
-  }, [activeTab]);
+    if (targetY !== null && (scrollToTop || window.scrollY > targetY + 40)) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+        window.dispatchEvent(new Event('recheck-active-section'));
+      });
+    } else {
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new Event('recheck-active-section'));
+      });
+    }
+  };
+
+  const activeList = TAB_ITEMS[activeTab];
 
   const openLightbox = (item: GalleryItem, slideIndex = 0, scopeList?: GalleryItem[]) => {
     const list = scopeList || activeList;
@@ -168,6 +192,7 @@ export const Gallery: React.FC = () => {
   ].filter((x): x is GalleryItem => Boolean(x));
 
   const pomnasCarousel = byId('pomnas-carousel');
+  const pkmTimelineCarousel = byId('pkm-timeline-carousel');
   const feed1 = byId('feed1');
   const feed2 = byId('feed2');
   const verticalReels = [
@@ -191,7 +216,7 @@ export const Gallery: React.FC = () => {
       : `${activeList.length} works in ${tabs.find((t) => t.id === activeTab)?.label}`;
 
   return (
-    <section id="gallery" className="studio-gallery" aria-labelledby="gallery-heading">
+    <section id="gallery" ref={sectionRef} className="studio-gallery" aria-labelledby="gallery-heading">
       <div className="studio-gallery__inner">
         {/* Asymmetric Header Spread */}
         <header className="studio-gallery__header">
@@ -222,7 +247,7 @@ export const Gallery: React.FC = () => {
                   role="tab"
                   aria-selected={isActive}
                   className={`studio-gallery__tab ${isActive ? 'studio-gallery__tab--active' : ''}`}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleSelectTab(tab.id, false)}
                 >
                   <span>{tab.label}</span>
                   <span className="studio-gallery__tab-count">{tab.count}</span>
@@ -334,7 +359,7 @@ export const Gallery: React.FC = () => {
                 <button
                   type="button"
                   className="studio-band__action"
-                  onClick={() => setActiveTab('illustration')}
+                  onClick={() => handleSelectTab('illustration', true)}
                 >
                   <span>View all {illustrationItems.length}</span>
                   <ArrowRight size={15} />
@@ -366,7 +391,7 @@ export const Gallery: React.FC = () => {
                 <button
                   type="button"
                   className="studio-band__action"
-                  onClick={() => setActiveTab('campaign')}
+                  onClick={() => handleSelectTab('campaign', true)}
                 >
                   <span>View all {campaignItems.length}</span>
                   <ArrowRight size={15} />
@@ -406,6 +431,15 @@ export const Gallery: React.FC = () => {
                       </RevealPlate>
                     ))}
                   </div>
+
+                  {pkmTimelineCarousel && (
+                    <RevealPlate delayMs={140}>
+                      <CarouselPlate
+                        item={pkmTimelineCarousel}
+                        onExpand={(it, slideIdx) => openLightbox(it, slideIdx)}
+                      />
+                    </RevealPlate>
+                  )}
                 </div>
               </div>
             </div>
@@ -434,7 +468,7 @@ export const Gallery: React.FC = () => {
                     <button
                       type="button"
                       className="studio-band__action"
-                      onClick={() => setActiveTab('lineart')}
+                      onClick={() => handleSelectTab('lineart', true)}
                     >
                       <span>Explore all {lineartItems.length}</span>
                       <ArrowRight size={15} />
@@ -445,7 +479,7 @@ export const Gallery: React.FC = () => {
                 <div className="ink-grid">
                   {lineartLead && (
                     <RevealPlate delayMs={40} className="ink-grid__wide">
-                      <ImagePlate item={lineartLead} useFull onExpand={(it) => openLightbox(it)} />
+                      <ImagePlate item={lineartLead} onExpand={(it) => openLightbox(it)} />
                     </RevealPlate>
                   )}
                   {lineartSide && (
@@ -507,16 +541,6 @@ export const Gallery: React.FC = () => {
                   </article>
                 </RevealPlate>
               )}
-
-              <div className="motion-screening__note-panel">
-                <h3 className="studio-band__title" style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>
-                  Motion &amp; Loop Specs
-                </h3>
-                <p className="studio-gallery__statement" style={{ maxWidth: '100%' }}>
-                  Streamed via fast-start H.264 MP4 containers with lazy poster frames for zero-lag
-                  loading on Vercel. Click Sound on audio-enabled reels or click any frame for full-screen inspection.
-                </p>
-              </div>
             </div>
           </div>
         )}
@@ -588,7 +612,6 @@ export const Gallery: React.FC = () => {
                   <RevealPlate key={item.id} delayMs={(idx % 6) * 55} className={colClass}>
                     <ImagePlate
                       item={item}
-                      useFull={idx === 0}
                       onExpand={(it) => openLightbox(it, 0, lineartItems)}
                     />
                   </RevealPlate>
@@ -599,32 +622,40 @@ export const Gallery: React.FC = () => {
         )}
 
         {/* =================================================================
-            FILTERED VIEW: CAMPAIGNS & REELS (8 entries / 11 plates)
+            FILTERED VIEW: CAMPAIGNS & REELS (9 entries / 14 plates)
            ================================================================= */}
         {activeTab === 'campaign' && (
           <div>
-            <div className="campaign-full-grid" style={{ marginBottom: 'clamp(2rem, 4vw, 3rem)' }}>
+            <div className="campaign-carousels-row">
               {pomnasCarousel && (
-                <RevealPlate delayMs={40} className="campaign-full-grid__lead">
+                <RevealPlate delayMs={40}>
                   <CarouselPlate
                     item={pomnasCarousel}
                     onExpand={(it, slideIdx) => openLightbox(it, slideIdx, campaignItems)}
                   />
                 </RevealPlate>
               )}
+              {pkmTimelineCarousel && (
+                <RevealPlate delayMs={90}>
+                  <CarouselPlate
+                    item={pkmTimelineCarousel}
+                    onExpand={(it, slideIdx) => openLightbox(it, slideIdx, campaignItems)}
+                  />
+                </RevealPlate>
+              )}
+            </div>
 
-              <div className="campaign-full-grid__posters">
-                {campaignItems
-                  .filter((i) => i.id !== 'pomnas-carousel' && i.orientation !== 'vertical')
-                  .map((item, idx) => (
-                    <RevealPlate key={item.id} delayMs={idx * 70 + 60}>
-                      <ImagePlate
-                        item={item}
-                        onExpand={(it) => openLightbox(it, 0, campaignItems)}
-                      />
-                    </RevealPlate>
-                  ))}
-              </div>
+            <div className="campaign-posters-row">
+              {campaignItems
+                .filter((i) => i.mediaType !== 'carousel' && i.orientation !== 'vertical')
+                .map((item, idx) => (
+                  <RevealPlate key={item.id} delayMs={idx * 65}>
+                    <ImagePlate
+                      item={item}
+                      onExpand={(it) => openLightbox(it, 0, campaignItems)}
+                    />
+                  </RevealPlate>
+                ))}
             </div>
 
             <div className="studio-band__top">

@@ -44,7 +44,7 @@ export const projects: Project[] = [
       "Notification system for tenant complaints, procurement requests, overtime requests, and other notifications, with push notification support"
     ],
     previewType: "financial",
-    image: new URL('../assets/1.png', import.meta.url).href,
+    image: new URL('../assets/1.webp', import.meta.url).href,
     liveUrl: "https://pms-staging.gamaintegrasi.id/",
     // downloadUrl: "https://drive.google.com/file/d/your-apk-link/view?usp=sharing",
   },
@@ -69,7 +69,7 @@ export const projects: Project[] = [
       "Officially registered software intellectual property (Paten EC002024205304)"
     ],
     previewType: "financial",
-    image: new URL('../assets/not-found.png', import.meta.url).href
+    image: new URL('../assets/not-found.webp', import.meta.url).href
   },
   {
     id: "iot-hydroponic-monitoring",
@@ -91,7 +91,7 @@ export const projects: Project[] = [
       "WebSocket-driven instant threshold anomaly notifications"
     ],
     previewType: "iot",
-    image: new URL('../assets/3.png', import.meta.url).href,
+    image: new URL('../assets/3.webp', import.meta.url).href,
     liveUrl: "https://kt4ulujami.org/",
   },
   // {
@@ -136,7 +136,7 @@ export const projects: Project[] = [
       "Various submissions such as Reimbursement, Permit, Notification, and etc",
     ],
     previewType: "hr",
-    image: new URL('../assets/4.png', import.meta.url).href,
+    image: new URL('../assets/4.webp', import.meta.url).href,
     liveUrl: "https://hris-rebuild-dev.gamaintegrasi.id/login",
   },
   {
@@ -159,6 +159,6 @@ export const projects: Project[] = [
       "Secure member portal with authenticated document downloads"
     ],
     previewType: "cms",
-    image: new URL('../assets/currentlydown.png', import.meta.url).href
+    image: new URL('../assets/currentlydown.webp', import.meta.url).href
   }
 ];

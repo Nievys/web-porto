@@ -225,6 +225,38 @@ export const galleryItems: GalleryItem[] = [
     featured: true,
   },
   {
+    id: 'pkm-timeline-carousel',
+    title: 'Timeline PKM — Pendanaan 2025',
+    medium: '3-Slide Seamless Carousel',
+    category: 'campaign',
+    mediaType: 'carousel',
+    aspectRatio: '4 / 5',
+    orientation: 'portrait',
+    src: '/gallery/slide1.webp',
+    thumb: '/gallery/slide1-thumb.webp',
+    client: 'Kemahasiswaan UBL',
+    year: '2024',
+    note: 'Continuous dashed-path 3-slide swipe carousel outlining Program Kreativitas Mahasiswa 2024–2025 milestones.',
+    slides: [
+      {
+        src: '/gallery/slide1.webp',
+        thumb: '/gallery/slide1-thumb.webp',
+        caption: 'Slide 01 · Cover Timeline Program Kreativitas Mahasiswa',
+      },
+      {
+        src: '/gallery/timeline1.webp',
+        thumb: '/gallery/timeline1-thumb.webp',
+        caption: 'Slide 02 · 04 Nov – 22 Des · Sosialisasi, Submit & Seleksi Tahap 1',
+      },
+      {
+        src: '/gallery/timeline2.webp',
+        thumb: '/gallery/timeline2-thumb.webp',
+        caption: 'Slide 03 · 23 Des – 30 Jan · Seleksi Tahap 2 & Pengumuman Simbelmawa',
+      },
+    ],
+    featured: true,
+  },
+  {
     id: 'feed1',
     title: 'LIMA Basketball — Semi Final',
     medium: 'Sports Event Poster · 4:5',

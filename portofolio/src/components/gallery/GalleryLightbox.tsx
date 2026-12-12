@@ -186,6 +186,7 @@ const GalleryLightboxContent: React.FC<GalleryLightboxContentProps> = ({
             <img
               src={activeSrc}
               alt={activeCaption || item.title}
+              decoding="async"
               onClick={() => setZoomed((z) => !z)}
               className={`gallery-lightbox__img ${zoomed ? 'gallery-lightbox__img--zoomed' : ''} ${item.paperTone === 'white' ? 'gallery-lightbox__img--white-paper' : ''}`}
               style={{ cursor: zoomed ? 'zoom-out' : 'zoom-in' }}
@@ -317,6 +318,7 @@ const GalleryLightboxContent: React.FC<GalleryLightboxContentProps> = ({
                     <img
                       src={slide.thumb}
                       alt={slide.caption || `${item.title} slide ${idx + 1}`}
+                      decoding="async"
                       style={{ width: '100%', aspectRatio: '4 / 5', objectFit: 'cover', display: 'block' }}
                     />
                   </button>
