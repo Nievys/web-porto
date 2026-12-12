@@ -4,6 +4,7 @@ import { EditorialHero } from './components/hero/EditorialHero';
 // import { Hero } from './components/hero/Hero'; // Previous Hero kept intact
 import { About } from './components/about/About';
 import { Projects } from './components/projects/Projects';
+import { Gallery } from './components/gallery/Gallery';
 import { Experience } from './components/experience/Experience';
 import { Skills } from './components/skills/Skills';
 // import { Approach } from './components/approach/Approach';
@@ -26,9 +27,10 @@ export const App: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Content Flow: Projects & Experience */}
+      {/* Main Content Flow: Projects, Studio Gallery & Experience */}
       <main className="main-content-flow" style={{ flex: 1, position: 'relative', zIndex: 5, backgroundColor: 'var(--color-background)' }}>
         <Projects />
+        <Gallery />
         <Experience />
       </main>
 

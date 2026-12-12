@@ -46,9 +46,10 @@ const navItems: NavItem[] = [
   { id: 'hero', number: '00', label: 'Intro', href: '#hero' },
   { id: 'about', number: '01', label: 'About', href: '#about' },
   { id: 'projects', number: '02', label: 'Projects', href: '#projects' },
-  { id: 'experience', number: '03', label: 'Experience', href: '#experience' },
-  { id: 'skills', number: '04', label: 'Stack', href: '#skills' },
-  { id: 'contact', number: '05', label: 'Contact', href: '#contact' }
+  { id: 'gallery', number: '03', label: 'Studio', href: '#gallery' },
+  { id: 'experience', number: '04', label: 'Experience', href: '#experience' },
+  { id: 'skills', number: '05', label: 'Stack', href: '#skills' },
+  { id: 'contact', number: '06', label: 'Contact', href: '#contact' }
 ];
 
 export const Navbar: React.FC = () => {

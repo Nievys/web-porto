@@ -12,7 +12,7 @@ export const Skills: React.FC = () => {
         {/* Section Header */}
         <div style={{ marginBottom: 'clamp(1rem, 1.8vh, 1.8rem)' }}>
           <Reveal direction="up" delay={50}>
-            <SectionLabel number="04" label="Skills & Technologies" />
+            <SectionLabel number="05" label="Skills & Technologies" />
             <h2
               style={{
                 fontFamily: 'var(--font-display)',

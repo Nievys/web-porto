@@ -13,7 +13,7 @@ export const Experience: React.FC = () => {
         {/* Section Header */}
         <div style={{ marginBottom: '2.5rem' }}>
           <Reveal direction="up" delay={50}>
-            <SectionLabel number="03" label="Professional Experience" />
+            <SectionLabel number="04" label="Professional Experience" />
             <h2
               style={{
                 fontFamily: 'var(--font-display)',
